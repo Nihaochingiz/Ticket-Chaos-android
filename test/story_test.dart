@@ -2,15 +2,28 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ticket_hell/main.dart';
 
 void main() {
-  test('story contains several endings', () {
-    expect(
-      scenes.values.where((scene) => scene.ending).length,
-      greaterThanOrEqualTo(5),
-    );
-  });
-
-  test('expanded story contains at least 24 scenes', () {
-    expect(scenes.length, greaterThanOrEqualTo(24));
+  test('all three answers advance to the next quest or shift summary', () {
+    const route = [
+      'intro',
+      'school',
+      'folder',
+      'one_c',
+      'meeting',
+      'sound',
+      'shift_done',
+    ];
+    expect(scenes.keys, orderedEquals(route));
+    for (var index = 0; index < route.length - 1; index++) {
+      final choices = scenes[route[index]]!.choices;
+      expect(choices, hasLength(index == 0 ? 1 : 3));
+      for (final choice in choices) {
+        expect(choice.next, route[index + 1]);
+        if (index != 0) {
+          expect(choice.result, isNotEmpty);
+        }
+      }
+    }
+    expect(scenes[route.last]!.ending, isTrue);
   });
 
   test('every choice points to an existing scene', () {
